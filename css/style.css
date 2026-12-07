@@ -287,4 +287,35 @@ footer a:hover{color:var(--cyan)}
   .g-item img,.g-item::after,.g-zoom,.lightbox,.lb-img{transition:none}
 }
 
-
+/* ---------- Partner logos (partners page) ---------- */
+.partners-wrap{display:grid;gap:64px}
+.partner-group-title{text-align:center;font-size:clamp(1.2rem,2.2vw,1.55rem);font-weight:700;
+  letter-spacing:-.01em;margin-bottom:12px}
+.partner-group-sub{text-align:center;color:var(--muted);line-height:1.7;max-width:56ch;margin:0 auto 34px}
+.partner-row{display:flex;flex-wrap:wrap;justify-content:center;gap:34px 26px}
+.partner{display:flex;flex-direction:column;align-items:center;gap:14px;width:220px;text-align:center;
+  border-radius:var(--radius)}
+.partner-logo{--pad:20px;position:relative;width:100%;aspect-ratio:3/2;display:grid;place-items:center;
+  padding:var(--pad);overflow:hidden;background:#fff;border:1px solid rgba(47,198,242,.3);border-radius:var(--radius);
+  box-shadow:0 12px 28px rgba(0,0,0,.28);
+  transition:transform .35s,border-color .35s,box-shadow .35s}
+.partner-logo img{position:absolute;inset:var(--pad);width:calc(100% - 2 * var(--pad));
+  height:calc(100% - 2 * var(--pad));max-width:none;object-fit:contain}
+.partner-logo.no-logo::before{content:attr(data-initials);font-weight:800;font-size:2.2rem;
+  letter-spacing:.02em;color:var(--navy-700)}
+.partner-name{font-weight:600;font-size:.98rem;line-height:1.4;color:#dce9fb;transition:color .25s}
+.partner-visit{font-size:.8rem;color:var(--muted);margin-top:-8px;transition:color .25s}
+.partner:hover .partner-logo,.partner:focus-visible .partner-logo{transform:translateY(-6px);
+  border-color:var(--cyan);box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.partner:hover .partner-name,.partner:hover .partner-visit,
+.partner:focus-visible .partner-name,.partner:focus-visible .partner-visit{color:var(--cyan)}
+.partner:focus-visible{outline:2px solid var(--cyan);outline-offset:6px}
+/* "your logo here" tile */
+.partner-join .partner-logo{background:rgba(47,198,242,.06);border:1.5px dashed rgba(47,198,242,.55);
+  box-shadow:none;color:var(--cyan);font-weight:700;font-size:.95rem;line-height:1.4}
+@media (max-width:560px){
+  .partner-row{gap:26px 14px}
+  .partner{width:calc(50% - 7px)}
+  .partner-logo{--pad:14px}
+}
+@media (prefers-reduced-motion:reduce){.partner-logo{transition:none}}

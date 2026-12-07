@@ -48,6 +48,50 @@
     </div>
   </div>
 </section>
+
+<!-- ============ OUR PARTNERS ============
+     Logos go in assets/partners/ (PNG, SVG or WebP, ideally ~400px wide with a transparent or white background).
+     To add a partner, copy one <a class="partner ..."> block, then change: href, aria-label, the logo file name,
+     data-initials (shown only if the logo file is missing) and the name.
+     To add a new heading such as "Funding partners" or "Implementing partners", copy a whole
+     <div class="partner-group"> block. Keep the "Become a partner" tile last in the last group.
+
+     Example block:
+     <a class="partner reveal" href="https://example.co.za" target="_blank" rel="noopener noreferrer" aria-label="Example Partner — visit website (opens in a new tab)">
+       <span class="partner-logo" data-initials="EP"><img src="assets/partners/example-partner.png" alt="Example Partner logo" loading="lazy" onerror="this.parentNode.classList.add('no-logo');this.remove()"></span>
+       <span class="partner-name">Example Partner</span>
+       <span class="partner-visit">Visit website ↗</span>
+     </a>
+-->
+<section class="block" style="padding-top:0" id="our-partners">
+  <div class="container">
+    <div class="section-head reveal" style="text-align:center;margin-inline:auto">
+      <h2>Our partners</h2>
+      <p>The organisations we work with to turn information into opportunity. Select a logo to visit their website.</p>
+    </div>
+
+    <div class="partners-wrap">
+      <div class="partner-group">
+        <h3 class="partner-group-title reveal">Community partners</h3>
+        <div class="partner-row">
+
+          <a class="partner reveal" data-delay="0" href="https://lesedilabatho.co.za" target="_blank" rel="noopener noreferrer" aria-label="Lesedi la Batho — visit website (opens in a new tab)">
+            <span class="partner-logo" data-initials="LB"><img src="assets/lesedi-la-batho.png" alt="Lesedi la Batho logo" loading="lazy" onerror="this.parentNode.classList.add('no-logo');this.remove()"></span>
+            <span class="partner-name">Lesedi la Batho</span>
+            <span class="partner-visit">Visit website ↗</span>
+          </a>
+
+          <a class="partner partner-join reveal" data-delay="100" href="contact.html">
+            <span class="partner-logo">Your logo here</span>
+            <span class="partner-name">Become a partner</span>
+          </a>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="block" style="padding-top:0">
   <div class="container card reveal" style="text-align:center;padding:52px 28px">
     <h2 style="margin-bottom:12px">Partner with Tshepo</h2>
