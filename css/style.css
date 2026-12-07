@@ -286,3 +286,5 @@ footer a:hover{color:var(--cyan)}
 @media (prefers-reduced-motion:reduce){
   .g-item img,.g-item::after,.g-zoom,.lightbox,.lb-img{transition:none}
 }
+
+
