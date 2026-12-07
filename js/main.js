@@ -797,6 +797,175 @@ function initTestimonials() {
 
 }
 
+  /* ------------------------- Event gallery + lightbox ------------------------
+     Works with #gallery (the .g-item buttons) and #lightbox on community.html.
+     - Shows the first N photos (data-visible on #gallery), rest behind a
+       "Show all" button.
+     - Lightbox: prev/next buttons, arrow keys, Esc, swipe, "3 / 26" counter,
+       focus is trapped while open and returned to the photo afterwards. */
+  function initGallery() {
+    var gallery = document.getElementById("gallery");
+    var lb = document.getElementById("lightbox");
+    if (!gallery || !lb) return;
+
+    var items = Array.prototype.slice.call(gallery.querySelectorAll(".g-item"));
+    if (!items.length) return;
+
+    var moreWrap = document.getElementById("gallery-more");
+    var moreBtn = document.getElementById("gallery-more-btn");
+    var moreLabel = moreBtn ? moreBtn.querySelector("span") : null;
+    var visibleCount = parseInt(gallery.getAttribute("data-visible"), 10) || 9;
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var total = items.length;
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-gallery-count]"), function (el) {
+      el.textContent = total;
+    });
+
+    /* ---- collapse / expand ---- */
+    var expanded = false;
+
+    function setMoreLabel() {
+      if (!moreBtn || !moreLabel) return;
+      moreLabel.textContent = expanded ? "Show fewer photos" : "Show all " + total + " photos";
+      moreBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+    }
+
+    function expand(silent) {
+      if (expanded) return;
+      expanded = true;
+      gallery.classList.remove("is-collapsed");
+      setMoreLabel();
+      if (!silent && window.gsap && !reduceMotion) {
+        gsap.fromTo(
+          items.slice(visibleCount),
+          { opacity: 0, y: 26 },
+          { opacity: 1, y: 0, duration: 0.6, stagger: 0.04, ease: "power3.out", clearProps: "opacity,transform" }
+        );
+      }
+    }
+
+    function collapse() {
+      if (!expanded) return;
+      expanded = false;
+      gallery.classList.add("is-collapsed");
+      setMoreLabel();
+      gallery.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    }
+
+    if (items.length > visibleCount) {
+      items.forEach(function (it, i) { if (i >= visibleCount) it.classList.add("is-extra"); });
+      gallery.classList.add("is-collapsed");
+      setMoreLabel();
+      if (moreBtn) moreBtn.addEventListener("click", function () {
+        if (expanded) collapse(); else expand(false);
+      });
+    } else if (moreWrap) {
+      moreWrap.hidden = true;
+    }
+
+    /* ---- lightbox ---- */
+    var img = lb.querySelector(".lb-img");
+    var btnClose = lb.querySelector(".lb-close");
+    var btnPrev = lb.querySelector(".lb-prev");
+    var btnNext = lb.querySelector(".lb-next");
+    var counter = lb.querySelector(".lb-count");
+    var index = 0;
+    var isOpen = false;
+    var prevOverflow = "";
+
+    function srcOf(i) {
+      var tile = items[i];
+      return tile.getAttribute("data-full") || tile.querySelector("img").src;
+    }
+
+    function preload(i) {
+      var n = ((i % total) + total) % total;
+      var p = new Image();
+      p.src = srcOf(n);
+    }
+
+    function show(i) {
+      index = ((i % total) + total) % total;
+      if (items[index].classList.contains("is-extra") && gallery.classList.contains("is-collapsed")) {
+        expand(true); // so focus can return to a visible tile when the lightbox closes
+      }
+      var src = srcOf(index);
+      img.classList.add("loading");
+      img.onload = img.onerror = function () { img.classList.remove("loading"); };
+      img.alt = items[index].querySelector("img").alt || "";
+      img.src = src;
+      if (img.complete) img.classList.remove("loading");
+      counter.textContent = (index + 1) + " / " + total;
+      preload(index + 1);
+      preload(index - 1);
+    }
+
+    function openLb(i) {
+      if (isOpen) return;
+      isOpen = true;
+      prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      lb.classList.add("open");
+      lb.setAttribute("aria-hidden", "false");
+      show(i);
+      void lb.offsetWidth; // flush styles so the (previously hidden) button can take focus
+      btnClose.focus();
+    }
+
+    function closeLb() {
+      if (!isOpen) return;
+      isOpen = false;
+      lb.classList.remove("open");
+      lb.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = prevOverflow;
+      items[index].focus({ preventScroll: false });
+    }
+
+    items.forEach(function (tile, i) {
+      tile.addEventListener("click", function () { openLb(i); });
+    });
+    btnClose.addEventListener("click", closeLb);
+    btnPrev.addEventListener("click", function () { show(index - 1); });
+    btnNext.addEventListener("click", function () { show(index + 1); });
+
+    // click on the dark backdrop (not the photo or the buttons) closes
+    lb.addEventListener("click", function (e) {
+      if (e.target === lb || e.target.classList.contains("lb-stage")) closeLb();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (!isOpen) return;
+      if (e.key === "Escape") { e.preventDefault(); closeLb(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); show(index - 1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); show(index + 1); }
+      else if (e.key === "Tab") {
+        var f = [btnClose, btnPrev, btnNext];
+        var pos = f.indexOf(document.activeElement);
+        e.preventDefault();
+        if (e.shiftKey) f[(pos <= 0 ? f.length : pos) - 1].focus();
+        else f[(pos + 1) % f.length].focus();
+      }
+    });
+
+    // swipe left / right on touch screens
+    var touchX = null, touchY = null;
+    lb.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) { touchX = null; return; }
+      touchX = e.touches[0].clientX;
+      touchY = e.touches[0].clientY;
+    }, { passive: true });
+    lb.addEventListener("touchend", function (e) {
+      if (touchX === null) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      var dy = e.changedTouches[0].clientY - touchY;
+      touchX = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        show(dx < 0 ? index + 1 : index - 1);
+      }
+    }, { passive: true });
+  }
+
   /* ---------------------------- Scroll reveals ----------------------------- */
   function revealOnScroll(force) {
     var els = document.querySelectorAll(".reveal");
@@ -828,6 +997,7 @@ function initTestimonials() {
     initSmoothScroll();
     initAdModal();
     initTestimonials();
+    initGallery();
     if (!document.getElementById("loader")) revealOnScroll();
   });
 })();
